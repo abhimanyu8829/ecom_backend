@@ -1,0 +1,2 @@
+export const JWT_SEC_KEY =
+  "e308c37068ddbbf08ac8de3aaf274b75948cbbc2c9b6c427d2183f642089e25e162da5bbd7aa1b9805567ac795a5aabf447dbe8db57e122ade86d9a740cf3e7b";
