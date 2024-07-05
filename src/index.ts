@@ -6,11 +6,9 @@ import router from "./routes/route";
 
 AppDataSource.initialize()
   .then(async () => {
-    // create express app
     const app = express();
     app.use(express.json());
     app.use(morgan("combined"));
-    // register express routes from defined application routes
 
     app.use(express.static("public"));
     app.use("/", router);
