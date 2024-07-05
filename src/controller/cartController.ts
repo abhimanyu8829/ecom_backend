@@ -13,7 +13,16 @@ export const getCart: any = async (
   next: NextFunction
 ) => {
   try {
-    const cart = await cartRep.findBy({ id: req.user.id });
+    const cart = await cartRep.find({
+      where: {
+        user: {
+          id: req.user.id,
+        },
+      },
+      relations: {
+        product: true,
+      },
+    });
     if (!cart) {
       const err: IError = new Error("cart not found!");
       err.statusCode = 404;
@@ -49,11 +58,12 @@ export const addCart: any = async (
     const { id, qty } = req.body;
 
     const product = await AppDataSource.getRepository(Product).findOneBy({
-      id: id,
+      id,
     });
 
+    console.log(product);
     if (!product) {
-      return res.status(402).send({
+      return res.status(404).send({
         success: false,
         message: "Invalid Product",
       });
@@ -77,10 +87,11 @@ export const updateCart: any = async (
   next: NextFunction
 ) => {
   try {
-    const { id, qty } = req.body;
+    const { id } = req.params;
+    const { qty } = req.body;
 
     const product = await AppDataSource.getRepository(Product).findOneBy({
-      id: id,
+      id: parseInt(id),
     });
 
     if (!product) {
