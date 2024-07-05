@@ -12,6 +12,7 @@ AppDataSource.initialize()
     app.use(morgan("combined"));
     // register express routes from defined application routes
 
+    app.use(express.static("public"));
     app.use("/", router);
 
     app.listen(3000);
