@@ -2,6 +2,8 @@ export interface ResponseErrorType {
   message?: string;
 }
 
+// Some Comments
+
 export interface ResponseType<T> {
   message: string;
   data: T;
