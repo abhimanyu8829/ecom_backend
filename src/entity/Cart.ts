@@ -7,6 +7,7 @@ import {
   Unique,
   ManyToOne,
   OneToOne,
+  JoinColumn,
 } from "typeorm";
 import { User } from "./User";
 import { Product } from "./Product";
@@ -24,6 +25,7 @@ export class Cart {
   user: User;
 
   @OneToOne(() => Product)
+  @JoinColumn()
   product: Product;
 
   @Column()
