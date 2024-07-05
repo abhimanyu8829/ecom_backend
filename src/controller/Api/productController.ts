@@ -29,9 +29,10 @@ export const getProductById = async (
     const product = await productRep.findOneBy({ id: parseInt(id) });
 
     if (!product) {
-      const err: IError = new Error("Product not found!");
-      err.statusCode = 404;
-      throw err;
+      return res.status(404).send({
+        success: false,
+        message: "Product not found",
+      });
     }
 
     res.status(200).json(successResponse(product, "success", 200));
@@ -87,16 +88,18 @@ export const updateProduct = async (
       throw err;
     }
 
-    const imageUrl = Array.isArray(req.files)
-      ? (req.files as Express.Multer.File[]).map((file) => file.path)
-      : product.imageUrl;
+    console.log(req.files);
+    const imageUrl =
+      Array.isArray(req.files) && req.files.length > 0
+        ? (req.files as Express.Multer.File[]).map((file) => file.path)
+        : product.imageUrl;
 
-    product.name = name || product.name;
-    product.price = price || product.price;
-    product.discountedPrice = discountedPrice || product.discountedPrice;
+    product.name = name ?? product.name;
+    product.price = price ?? product.price;
+    product.discountedPrice = discountedPrice ?? product.discountedPrice;
     product.imageUrl = imageUrl;
-    product.description = description || product.description;
-    product.short_description = short_description || product.short_description;
+    product.description = description ?? product.description;
+    product.short_description = short_description ?? product.short_description;
 
     await productRep.save(product);
 
