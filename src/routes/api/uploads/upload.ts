@@ -1,5 +1,3 @@
-// src/config/multerConfig.ts
-
 import * as multer from "multer";
 import * as path from "path";
 
@@ -9,7 +7,7 @@ const storage = multer.diskStorage({
     file: any,
     cb: (arg0: null, arg1: string) => void
   ) {
-    cb(null, "uploads/");
+    cb(null, "public/uploads/");
   },
   filename: function (
     req: any,

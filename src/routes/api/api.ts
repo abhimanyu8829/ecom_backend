@@ -4,6 +4,7 @@ import authenticate from "../../middleware/authenticate";
 import { ExReq } from "../../types/auth";
 import { getCart } from "../../controller/cartController";
 import cartRoutes from "./cart";
+import productRoutes from "./product";
 
 const apiRouter = Router();
 
@@ -15,5 +16,6 @@ apiRouter.get("/user/profile", authenticate, (req: ExReq, res: Response) => {
 });
 
 apiRouter.use("/cart", authenticate, cartRoutes);
+apiRouter.use("/products", authenticate, productRoutes);
 
 export default apiRouter;
