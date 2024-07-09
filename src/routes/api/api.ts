@@ -6,6 +6,7 @@ import { getCart } from "../../controller/cartController";
 import cartRoutes from "./cart";
 import productRoutes from "./product";
 import checkoutRoutes from "./uploads/checkout";
+import paymentRouter from "./uploads/Payments";
 const apiRouter = Router();
 
 apiRouter.post("/auth/login", login);
@@ -17,5 +18,5 @@ apiRouter.get("/user/profile", authenticate, (req: ExReq, res: Response) => {
 apiRouter.use("/cart", authenticate, cartRoutes);
 apiRouter.use("/products", authenticate, productRoutes);
 apiRouter.use("/checkout", authenticate, checkoutRoutes);
-
+apiRouter.use("/paymentUpload", authenticate, paymentRouter);
 export default apiRouter;

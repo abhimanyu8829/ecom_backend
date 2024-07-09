@@ -1,20 +1,21 @@
-import multer = require("multer");
-import { Router } from "express";
-import {
-  createTransaction,
-  uploadScreenshot,
-  updatePaymentStatus,
-} from "../../../../src/controller/Api/paymentController";
-import { paymentupload } from "../../../routes/api/uploads/Payments"; // Adjust the path if needed
+import * as multer from "multer";
+import * as path from "path";
 
-const router = Router();
+const storage = multer.diskStorage({
+  destination: function (
+    _req: any,
+    file: any,
+    cb: (arg0: null, arg1: string) => void
+  ) {
+    cb(null, "../../../../../../NodeJs/ECom/public/uploads/payment");
+  },
+  filename: function (
+    req: any,
+    file: { originalname: string },
+    cb: (arg0: null, arg1: string) => void
+  ) {
+    cb(null, Date.now() + path.extname(file.originalname));
+  },
+});
 
-router.post("/transaction", createTransaction);
-router.post(
-  "/transaction/upload/:id",
-  paymentupload.single("file"),
-  uploadScreenshot
-);
-router.put("/transaction/status/:id", updatePaymentStatus);
-
-export default router;
+export const paymentupload = multer({ storage: storage });

@@ -7,7 +7,9 @@ import { AppDataSource } from "../../data-source";
 import { UserTransaction } from "../../entity/UserTransaction";
 import { UserOrder } from "../../entity/Userorder";
 import { ExReq } from "../../types/auth";
-import { paymentupload } from "../../../src/routes/api/uploads/Payments"; // Corrected import path for uploadFile
+import { paymentupload } from "../../../src/routes/api/uploads/paymentRoute"; // Corrected import path for uploadFile
+import { fileURLToPath } from "url";
+import { FILE } from "dns";
 
 const userTransactionRep = AppDataSource.getRepository(UserTransaction);
 const userOrderRep = AppDataSource.getRepository(UserOrder);
@@ -77,14 +79,18 @@ export const uploadScreenshot = async (
 
     // Assuming this function processes the upload and returns the file path
 
-    transaction.image = paymentupload;
+    transaction.image = req.files[0].filePath;
 
     await userTransactionRep.save(transaction);
 
     res
       .status(200)
       .json(
-        successResponse(transaction, "Screenshot uploaded successfully", 200)
+        successResponse(
+          transaction,
+          "Payment status uploaded successfully",
+          200
+        )
       );
   } catch (err: any) {
     next(err);
