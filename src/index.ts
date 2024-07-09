@@ -3,6 +3,7 @@ import { Request, Response } from "express";
 import { AppDataSource } from "./data-source";
 import * as morgan from "morgan";
 import router from "./routes/route";
+import { Console } from "console";
 
 AppDataSource.initialize()
   .then(async () => {
