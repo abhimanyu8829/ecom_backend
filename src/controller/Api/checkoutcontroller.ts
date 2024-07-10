@@ -1,13 +1,16 @@
 import { Request, Response, NextFunction } from "express";
-import { successResponse } from "../../middleware/errorhandler/responseHandler";
-import { IError } from "../../../types";
+import {
+  successResponse,
+  errorResponse,
+} from "../../middleware/errorhandler/responseHandler";
 import { AppDataSource } from "../../data-source";
+import { User } from "../../../src/entity/User";
 import { Cart } from "../../../src/entity/Cart";
 import { UserAddress } from "../../../src/entity/UserAddress";
-import { User } from "../../../src/entity/User";
 import { ExReq } from "../../types/auth";
 import { UserOrder } from "../../entity/Userorder";
 import { UserOrderItem } from "../../entity/UserOrderItem";
+import { userOrderRepository } from "../../Repository";
 
 const cartRep = AppDataSource.getRepository(Cart);
 const userAddressRep = AppDataSource.getRepository(UserAddress);
@@ -26,9 +29,7 @@ export const getCheckoutDetails = async (
     });
 
     if (!carts.length) {
-      const err: IError = new Error("Cart details not found!");
-      err.statusCode = 404;
-      throw err;
+      throw { message: "Cart details not found!", statusCode: 404 };
     }
 
     AppDataSource.transaction(async (entityManager) => {
@@ -96,19 +97,94 @@ export const placeOrder = async (
 
     const { address_id, order_id } = req.body;
 
+    if (!order_id) {
+      throw {
+        message: "Order Id is required",
+        statusCode: 400,
+      };
+    }
+
+    const order = await userOrderRepository.findOne({
+      where: {
+        id: order_id,
+        user: {
+          id: user.id,
+        },
+      },
+    });
+
+    if (!order) {
+      throw {
+        message: "Order Not Found",
+        statusCode: 404,
+      };
+    }
+
     if (!address_id) {
-      const addresses = await userAddressRep.find({
-        where: { user: { id: user.id } },
+      const {
+        city,
+        country,
+        landmark,
+        state,
+        street,
+        street1,
+        street2,
+        zipcode,
+      } = req.body;
+
+      if (!city || !country || !landmark || !state || !street || !zipcode) {
+        return res.status(400).json({
+          message: "Please Fill All Address Details.",
+          success: false,
+        });
+      }
+
+      let userAddress = new UserAddress();
+      userAddress.city = city;
+      userAddress.country = country;
+      userAddress.landmark = landmark;
+      userAddress.state = state;
+      userAddress.street = street;
+      userAddress.street1 = street1 ?? null;
+      userAddress.street2 = street2 ?? null;
+      userAddress.user = req.user;
+      userAddress.zipcode = zipcode;
+
+      userAddress = await userAddressRep.save(userAddress);
+      await userOrderRepository.update(order.id, {
+        userAddress,
       });
 
-      return res.status(400).json({
-        success: false,
-        message: "Address ID is required to place the order",
-        addresses,
+      return res.status(200).json({
+        success: true,
+        message: "Order Place Successfuly, Create a payment now.",
+        data: {
+          order_id,
+          total_amount: order.totalAmount,
+        },
       });
     }
 
-    res.status(200).json(successResponse({}, "Order placed successfully", 200));
+    const address = await userAddressRep.findOne({
+      where: { id: address_id, user: { id: user.id } },
+    });
+
+    if (!address) {
+      return res.status(404).json(errorResponse({}, 404, "Address not found"));
+    }
+
+    await userOrderRepository.update(order.id, {
+      userAddress: address,
+    });
+
+    res.status(200).json({
+      success: true,
+      message: "Order Place Successfuly, Create a payment now.",
+      data: {
+        order_id,
+        total_amount: order.totalAmount,
+      },
+    });
   } catch (err: any) {
     next(err);
   }
@@ -130,6 +206,48 @@ export const getUserAddresses = async (
       .status(200)
       .json(
         successResponse(addresses, "User addresses fetched successfully", 200)
+      );
+  } catch (err: any) {
+    next(err);
+  }
+};
+
+export const createUserAddress = async (
+  req: ExReq,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const user = req.user; // Assuming user is authenticated and set in req.user
+
+    const {
+      landmark,
+      zipcode,
+      street,
+      street1,
+      street2,
+      city,
+      state,
+      country,
+    } = req.body;
+
+    let userAddress = new UserAddress();
+    userAddress.user = user;
+    userAddress.landmark = landmark;
+    userAddress.zipcode = zipcode;
+    userAddress.street = street;
+    userAddress.street1 = street1;
+    userAddress.street2 = street2;
+    userAddress.city = city;
+    userAddress.state = state;
+    userAddress.country = country;
+
+    userAddress = await userAddressRep.save(userAddress);
+
+    res
+      .status(201)
+      .json(
+        successResponse(userAddress, "User address created successfully", 201)
       );
   } catch (err: any) {
     next(err);
@@ -176,6 +294,32 @@ export const updateUserAddress = async (
     res
       .status(200)
       .json(successResponse(address, "User address updated successfully", 200));
+  } catch (err: any) {
+    next(err);
+  }
+};
+
+export const deleteUserAddress = async (
+  req: ExReq,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { id } = req.params;
+
+    const address = await userAddressRep.findOne({
+      where: { id: parseInt(id), user: { id: req.user.id } },
+    });
+
+    if (!address) {
+      return res.status(404).json(errorResponse({}, 404, "Address not found"));
+    }
+
+    await userAddressRep.delete(id);
+
+    res
+      .status(200)
+      .json(successResponse({}, "User address deleted successfully", 200));
   } catch (err: any) {
     next(err);
   }

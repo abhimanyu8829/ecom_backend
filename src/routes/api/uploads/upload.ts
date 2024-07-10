@@ -7,7 +7,7 @@ const storage = multer.diskStorage({
     file: any,
     cb: (arg0: null, arg1: string) => void
   ) {
-    cb(null, "public/uploads/");
+    cb(null, "public/uploads");
   },
   filename: function (
     req: any,

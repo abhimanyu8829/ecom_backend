@@ -1,4 +1,4 @@
-import { Request, Response, Router } from "express";
+import { Response, Router } from "express";
 import { login, register } from "../../controller/Api/AuthController";
 import authenticate from "../../middleware/authenticate";
 import { ExReq } from "../../types/auth";
@@ -7,6 +7,12 @@ import cartRoutes from "./cart";
 import productRoutes from "./product";
 import checkoutRoutes from "./uploads/checkout";
 import paymentRouter from "./uploads/Payments";
+import { updateUserDetails } from "../../controller/Api/userController";
+import {
+  getAllOrders,
+  getOrderById,
+} from "../../controller/Api/userorderController";
+import userOrderRoutes from "./uploads/userorder";
 const apiRouter = Router();
 
 apiRouter.post("/auth/login", login);
@@ -19,4 +25,6 @@ apiRouter.use("/cart", authenticate, cartRoutes);
 apiRouter.use("/products", authenticate, productRoutes);
 apiRouter.use("/checkout", authenticate, checkoutRoutes);
 apiRouter.use("/paymentUpload", authenticate, paymentRouter);
+apiRouter.use("/user/update", authenticate, updateUserDetails);
+apiRouter.use("/user/order", authenticate, userOrderRoutes);
 export default apiRouter;

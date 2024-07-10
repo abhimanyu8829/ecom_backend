@@ -6,7 +6,7 @@ import {
 
 const checkoutRoutes = Router();
 
-checkoutRoutes.get("/", getCheckoutDetails);
+checkoutRoutes.post("/", getCheckoutDetails);
 
 checkoutRoutes.post("/place-order", placeOrder);
 

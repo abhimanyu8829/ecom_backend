@@ -7,7 +7,7 @@ const storage = multer.diskStorage({
     file: any,
     cb: (arg0: null, arg1: string) => void
   ) {
-    cb(null, "../../../../../../NodeJs/ECom/public/uploads/payment");
+    cb(null, "public/uploads/payments");
   },
   filename: function (
     req: any,
@@ -18,4 +18,4 @@ const storage = multer.diskStorage({
   },
 });
 
-export const paymentupload = multer({ storage: storage });
+export const upload = multer({ storage: storage });

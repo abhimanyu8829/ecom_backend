@@ -7,12 +7,10 @@ import { AppDataSource } from "../../data-source";
 import { UserTransaction } from "../../entity/UserTransaction";
 import { UserOrder } from "../../entity/Userorder";
 import { ExReq } from "../../types/auth";
-import { paymentupload } from "../../../src/routes/api/uploads/paymentRoute"; // Corrected import path for uploadFile
-import { fileURLToPath } from "url";
-import { FILE } from "dns";
-
-const userTransactionRep = AppDataSource.getRepository(UserTransaction);
-const userOrderRep = AppDataSource.getRepository(UserOrder);
+import {
+  userOrderRepository,
+  userTransactionRepository,
+} from "../../Repository";
 
 export const createTransaction = async (
   req: ExReq,
@@ -20,12 +18,11 @@ export const createTransaction = async (
   next: NextFunction
 ) => {
   try {
-    const { userOrder_id, totalAmount, netAmount, utrNumber, paymentStatus } =
-      req.body;
+    const { user_order_id } = req.body;
     const user = req.user; // Assuming user is authenticated and set in req.user
 
-    const userOrder = await userOrderRep.findOne({
-      where: { id: userOrder_id },
+    const userOrder = await userOrderRepository.findOne({
+      where: { id: user_order_id },
     });
     if (!userOrder) {
       return res
@@ -36,18 +33,27 @@ export const createTransaction = async (
     const transaction = new UserTransaction();
     transaction.userOrder = userOrder;
     transaction.user = user;
-    transaction.totalAmount = totalAmount;
-    transaction.netAmount = netAmount;
-    transaction.utrNumber = utrNumber;
-    transaction.paymentStatus = paymentStatus;
+    transaction.totalAmount = userOrder.totalAmount;
+    transaction.netAmount = userOrder.totalAmount;
+    transaction.paymentStatus = "pending";
 
-    await userTransactionRep.save(transaction);
+    await userTransactionRepository.save(transaction);
 
-    res
-      .status(200)
-      .json(
-        successResponse(transaction, "Transaction created successfully", 200)
-      );
+    const qr_code = `https://quickchart.io/qr?text=upi://pay?pa=example@okhdfc%26pn=Bharat%20Cloud%26am=${
+      transaction.netAmount
+    }%26cu=INR%26aid=${btoa(String(transaction.id))}`;
+
+    res.status(200).json(
+      successResponse(
+        {
+          transaction,
+          upi_id: "example@okhdfc",
+          qr_code,
+        },
+        "Transaction created successfully",
+        200
+      )
+    );
   } catch (err: any) {
     next(err);
   }
@@ -61,27 +67,38 @@ export const uploadScreenshot = async (
   try {
     const { id } = req.params;
     const file = req.file as Express.Multer.File; // Explicitly typing req.file
+    const { utrNumber } = req.body;
 
-    if (!file) {
+    if (!utrNumber) {
       return res
         .status(400)
-        .json(errorResponse({}, 404, "User order not found"));
+        .json(errorResponse({}, 400, "UTR number does not fill"));
     }
 
-    const transaction = await userTransactionRep.findOne({
+    if (String(utrNumber).length !== 12) {
+      return res.status(400).json(errorResponse({}, 400, "Invalid Utr Number"));
+    }
+
+    if (!file) {
+      console.log(file, req.files);
+      return res
+        .status(400)
+        .json(errorResponse({}, 400, "User order not found"));
+    }
+
+    const transaction = await userTransactionRepository.findOne({
       where: { id: parseInt(id) },
     });
+
     if (!transaction) {
       return res
         .status(404)
         .json(errorResponse({}, 404, "User order not found"));
     }
 
-    // Assuming this function processes the upload and returns the file path
-
-    transaction.image = req.files[0].filePath;
-
-    await userTransactionRep.save(transaction);
+    transaction.image = file.path;
+    transaction.utrNumber = utrNumber;
+    await userTransactionRepository.save(transaction);
 
     res
       .status(200)
@@ -106,7 +123,7 @@ export const updatePaymentStatus = async (
     const { id } = req.params;
     const { paymentStatus } = req.body;
 
-    const transaction = await userTransactionRep.findOne({
+    const transaction = await userTransactionRepository.findOne({
       where: { id: parseInt(id) },
     });
     if (!transaction) {
@@ -117,7 +134,7 @@ export const updatePaymentStatus = async (
 
     transaction.paymentStatus = paymentStatus;
 
-    await userTransactionRep.save(transaction);
+    await userTransactionRepository.save(transaction);
 
     res
       .status(200)

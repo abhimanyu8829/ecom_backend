@@ -4,7 +4,7 @@ import {
   uploadScreenshot,
   updatePaymentStatus,
 } from "../../../controller/Api/paymentController";
-import { paymentupload } from "../../api/uploads/paymentRoute"; // Adjust the import path as needed
+import { upload } from "../../api/uploads/paymentRoute"; // Adjust the import path as needed
 
 const router = express.Router();
 
@@ -12,7 +12,7 @@ const router = express.Router();
 router.post("/transaction", createTransaction);
 router.post(
   "/transaction/upload/:id",
-  paymentupload.single("file"),
+  upload.single("images"),
   uploadScreenshot
 );
 router.put("/transaction/:id", updatePaymentStatus);
