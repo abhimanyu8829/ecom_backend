@@ -47,6 +47,7 @@ export async function register(req: Request, res: Response) {
   user.age = age;
   user.email = email;
   user.password = password;
+  user.isEmailVerified = false;
 
   await userRepository.save(user);
 
