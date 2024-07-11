@@ -7,14 +7,17 @@ import { Cart } from "./entity/Cart";
 import { UserOrder } from "./entity/Userorder";
 import { UserOrderItem } from "./entity/UserOrderItem";
 import { UserTransaction } from "./entity/UserTransaction";
+import { config } from "dotenv";
+
+config();
 
 export const AppDataSource = new DataSource({
   type: "mysql",
-  host: "localhost",
+  host: process.env.DB_HOST ?? "localhost",
   port: 3306,
-  username: "root",
-  password: "",
-  database: "sql_ecommerce",
+  username: process.env.DB_USER ?? "",
+  password: process.env.DB_PASSWORD ?? "",
+  database: process.env.DB_NAME ?? "sql_ecommerce",
   synchronize: true,
   logging: false,
   entities: [
