@@ -24,7 +24,7 @@ export const changePassword = async (
   next: NextFunction
 ) => {
   try {
-    const user = req.user; // Assuming user is authenticated and set in req.user
+    const user = req.user;
     const { oldPassword, newPassword } = req.body;
 
     if (!oldPassword || !newPassword) {
