@@ -10,11 +10,14 @@ AppDataSource.initialize()
   .then(async () => {
     const app = express();
 
+    app.use(cors({ origin: ["http://localhost:5173","http://127.0.0.1:5173"] }));
     app.use(morgan("combined"));
     app.use(express.json());
     app.use(express.static("public"));
+    
+    
     app.use("/", router);
-    app.use(cors({ origin: "*" }));
+    
 
     app.listen(process.env.APP_PORT ?? 3000);
 
