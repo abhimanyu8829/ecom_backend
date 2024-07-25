@@ -6,21 +6,8 @@ import { JWT_SEC_KEY } from "../../config/config";
 const userRepository = AppDataSource.getRepository(User);
 
 export async function register(req: Request, res: Response) {
-  const { firstName, lastName, age, email, password, confirmPassword } =
-    req.body;
+  const { email, password, confirmPassword } = req.body;
 
-  if (!firstName || firstName === "") {
-    return res.status(400).json({
-      success: false,
-      message: "First name is required",
-    });
-  }
-  if (!lastName || lastName === "") {
-    return res.status(400).json({
-      success: false,
-      message: "Last name is required",
-    });
-  }
   if (!email || email === "") {
     return res.status(400).json({
       success: false,
@@ -51,9 +38,6 @@ export async function register(req: Request, res: Response) {
 
   // Create a new user
   const user = new User();
-  user.firstName = firstName;
-  user.lastName = lastName;
-  user.age = age;
   user.email = email;
   user.password = password;
   user.isEmailVerified = false;
@@ -122,7 +106,6 @@ export async function login(req: Request, res: Response) {
     message: "User logged in successfully",
     data: {
       token,
-      name: `${user.firstName} ${user.lastName}`,
       email: user.email,
     },
   });
