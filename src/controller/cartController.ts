@@ -61,22 +61,12 @@ export const addCart: any = async (
       id,
     });
 
+    console.log(product);
     if (!product) {
       return res.status(404).send({
         success: false,
         message: "Invalid Product",
       });
-    }
-
-    const existingCart = await cartRep.findOneBy({
-      user: req.user,
-      product: product,
-    });
-
-    if (existingCart) {
-      existingCart.quantity += parseInt(qty);
-      await cartRep.save(existingCart);
-      return res.status(201).json(successResponse(null, "Cart updated", 200));
     }
 
     const cart = new Cart();
